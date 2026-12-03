@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h1>{{ "Create New Project" if creating else ("Edit Project Details" if editing_project else "Project Details") }}</h1>
+    {% if creating %}<p>Enter the details for your new automotive FMEA project.</p>{% elif editing_project %}<p>Update the details of this saved project.</p>{% else %}<p>Saved projects and their history. Choose Edit Details to update a project, or use + Create New Project to start a separate project.</p>{% endif %}
+    <hr>
+
+    {% if error %}<p style="color:#b91c1c;font-weight:700;">{{ error }}</p>{% endif %}
+    {% if creating or editing_project %}
+    <form method="POST" id="projectForm">
+        <h2>Project Information</h2>
+
+        <label for="project_name">Project Name</label>
+        <input id="project_name" type="text" name="project_name"
+               placeholder="e.g. Instrument Panel FMEA"
+               value="{{ editing_project.project_name if editing_project else '' }}" required>
+        <br><br>
+
+        <label for="product_name">Product Name</label>
+        <select id="product_name" name="product_name" required>
+            <option value="">Select Product</option>
+            {% for product in ["Instrument Panel", "Door Panel", "Center Console", "Hard Trim", "GB Assembly"] %}
+            <option value="{{ product }}"
+              {% if editing_project and editing_project.product_name == product %}selected{% endif %}>{{ product }}</option>
+            {% endfor %}
+            <option value="Other"
+              {% if editing_project and editing_project.product_name not in ["Instrument Panel","Door Panel","Center Console","Hard Trim","GB Assembly"] %}selected{% endif %}>Other</option>
+        </select>
+
+        <div id="otherProductWrap" style="display:none; margin-top:12px;">
+            <label for="other_product">Enter Other Product Name</label>
+            <input id="other_product" name="other_product" type="text"
+                   placeholder="Type product name">
+        </div>
+        <br>
+
+        <label for="customer">Customer</label>
+        <input id="customer" type="text" name="customer"
+               placeholder="Enter customer / program name"
+               value="{{ editing_project.customer if editing_project else '' }}">
+        <br><br>
+
+        <h2>OEM &amp; Compliance</h2>
+        <label for="oem_name">OEM / Customer Standard</label>
+        <select id="oem_name" name="oem_name" required>
+            {% for oem in ["Volkswagen Group","BMW Group","Ford Motor Co","General Motors","Stellantis","Generic"] %}
+            <option value="{{ oem }}" {% if editing_project and editing_project.oem_name == oem %}selected{% elif not editing_project and oem == "Generic" %}selected{% endif %}>
+                {{ "Generic / AIAG-VDA" if oem == "Generic" else oem }}
+            </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label for="compliance_mode">Compliance Mode</label>
+        <select id="compliance_mode" name="compliance_mode">
+            {% for mode in ["AIAG-VDA 2019","AIAG 4th Edition","OEM CSR Prototype"] %}
+            <option value="{{ mode }}" {% if editing_project and editing_project.compliance_mode == mode %}selected{% elif not editing_project and mode == "AIAG-VDA 2019" %}selected{% endif %}>{{ mode }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <h2>Project Identification</h2>
+        <label for="project_number">Project Number</label>
+        <input id="project_number" type="text" name="project_number"
+               placeholder="e.g. FMEA-2026-001"
+               value="{{ editing_project.project_number if editing_project else '' }}">
+        <br><br>
+
+        <label for="created_date">Created Date</label>
+        <input id="created_date" type="date" name="created_date"
+               value="{{ editing_project.created_date if editing_project else today }}" required>
+        <br><br>
+
+        <button type="submit" class="primary-btn">{{ "Update Project" if editing_project else "Create Project" }}</button>
+        {% if editing_project %}
+        <a href="{{ url_for('project') }}" style="margin-left:12px;">Cancel</a>
+        {% endif %}
+    </form>
+    {% if editing_project %}<p><a href="{{ url_for('project') }}">← Back to Project Details</a></p>{% endif %}
+    {% endif %}
+
+    {% if not creating %}<hr style="margin:30px 0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <h2>Saved Project History</h2>
+      <a href="{{ url_for('create_project') }}" class="primary-btn">+ Create New Project</a>
+    </div>
+    {% if projects %}
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;background:#fff;">
+        <thead><tr style="background:#17365d;color:#fff;">
+          <th style="padding:12px;text-align:left;">Project Name</th>
+          <th style="padding:12px;text-align:left;">Product</th>
+          <th style="padding:12px;text-align:left;">Customer</th>
+          <th style="padding:12px;text-align:left;">Project Number</th>
+          <th style="padding:12px;text-align:left;">Created Date</th>
+          <th style="padding:12px;text-align:left;">OEM / Standard</th>
+          <th style="padding:12px;text-align:left;">Compliance</th>
+          <th style="padding:12px;text-align:left;">Action</th>
+        </tr></thead>
+        <tbody>
+        {% for item in projects %}
+          <tr style="border-bottom:1px solid #ddd;">
+            <td style="padding:12px;">{{ item.project_name }}</td>
+            <td style="padding:12px;">{{ item.product_name }}</td>
+            <td style="padding:12px;">{{ item.customer or "—" }}</td>
+            <td style="padding:12px;">{{ item.project_number or "—" }}</td>
+            <td style="padding:12px;">{{ item.created_date or "—" }}</td>
+            <td style="padding:12px;">{{ item.oem_name or "Generic" }}</td>
+            <td style="padding:12px;">{{ item.compliance_mode or "AIAG-VDA 2019" }}</td>
+            <td style="padding:12px;"><a href="{{ url_for('project', edit=item.id) }}">Edit Details</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p>No projects created yet. Use <a href="{{ url_for('create_project') }}">+ Create New Project</a> to begin.</p>
+    {% endif %}
+    {% endif %}
+</div>
+
+<script>
+(function () {
+  const productSelect = document.getElementById("product_name");
+  const otherWrap = document.getElementById("otherProductWrap");
+  const otherInput = document.getElementById("other_product");
+  if (!productSelect || !otherWrap || !otherInput) return;
+  const currentProduct = {{ (editing_project.product_name if editing_project else "")|tojson }};
+  function updateOtherField() {
+    const isOther = productSelect.value === "Other";
+    otherWrap.style.display = isOther ? "block" : "none";
+    otherInput.required = isOther;
+    if (isOther && currentProduct && currentProduct !== "Other" &&
+        !["Instrument Panel","Door Panel","Center Console","Hard Trim","GB Assembly"].includes(currentProduct)) {
+      otherInput.value = currentProduct;
+    }
+  }
+  productSelect.addEventListener("change", updateOtherField);
+  updateOtherField();
+})();
+</script>
+{% endblock %}

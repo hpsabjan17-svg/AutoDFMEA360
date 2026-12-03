@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Edit Functional Analysis</h1>
+
+    <form method="POST">
+
+        <label>Box Number</label>
+        <input type="text" name="box_number" value="{{ record.label or '' }}" required>
+        <br><br>
+
+        <label>Level</label>
+        <select name="level" required>
+            <option value="">Select Level</option>
+
+            <option value="End user customer"
+                {% if record.level == "End user customer" %}selected{% endif %}>
+                End user customer
+            </option>
+
+            <option value="Customer Assembly line"
+                {% if record.level == "Customer Assembly line" %}selected{% endif %}>
+                Customer Assembly line
+            </option>
+
+            <option value="Customer corporate"
+                {% if record.level == "Customer corporate" %}selected{% endif %}>
+                Customer corporate
+            </option>
+
+            <option value="Surrounding Assembly"
+                {% if record.level == "Surrounding Assembly" %}selected{% endif %}>
+                Surrounding Assembly
+            </option>
+        </select>
+
+        <br><br>
+
+        <label>Surrounding Assembly</label>
+        <select name="surrounding_assembly">
+            <option value="">Select Surrounding Assembly</option>
+            {% for item in ["Door Trim Assembly", "Door Assembly", "Vehicle Body", "Instrument Panel", "Electrical System", "Interior Trim", "Other"] %}
+            <option value="{{ item }}" {% if record.surrounding_assembly == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Function</label>
+        <input
+            type="text"
+            name="function"
+            value="{{ record.function or '' }}"
+            required
+        >
+
+        <br><br>
+
+        <label>Requirement</label>
+        <textarea
+            name="requirement"
+        >{{ record.requirement or '' }}</textarea>
+
+        <br><br>
+
+        <button type="submit">
+            💾 Save Changes
+        </button>
+
+        <a href="{{ url_for('functional_analysis') }}"
+           class="edit-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

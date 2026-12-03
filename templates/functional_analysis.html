@@ -1,0 +1,829 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .fa-page {
+        padding: 24px;
+    }
+
+    .fa-header h1 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .fa-header p {
+        color: #666;
+        margin-top: 6px;
+    }
+
+    .fa-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 14px;
+        background: #f7f9fc;
+        border: 1px solid #d9dee7;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .fa-toolbar label {
+        font-weight: 700;
+    }
+
+    .fa-toolbar select {
+        min-width: 280px;
+        padding: 9px 12px;
+        border: 1px solid #b9c1cc;
+        border-radius: 5px;
+        background: white;
+    }
+
+    .tool-btn {
+        border: 1px solid #777;
+        background: white;
+        padding: 9px 18px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 700;
+    }
+
+    .insert-btn {
+        background: #17365d;
+        color: white;
+        border-color: #17365d;
+    }
+
+    .insert-btn:hover {
+        background: #0d2745;
+    }
+
+    .arrow-group {
+        display: flex;
+        gap: 5px;
+    }
+
+    .arrow-btn {
+        width: 42px;
+        height: 36px;
+        border: 1px solid #555;
+        background: white;
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: bold;
+        border-radius: 4px;
+    }
+
+    .arrow-btn:hover {
+        background: #e9eef5;
+    }
+
+    .fa-workspace {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 18px;
+    }
+
+    .fa-panel {
+        background: white;
+        border: 1px solid #d7dce3;
+        border-radius: 8px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+
+    .fa-panel h3 {
+        margin-top: 0;
+    }
+
+    .fa-panel label {
+        display: block;
+        font-weight: 600;
+        margin-top: 13px;
+        margin-bottom: 5px;
+    }
+
+    .fa-panel input,
+    .fa-panel select,
+    .fa-panel textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px;
+        border: 1px solid #bfc6d0;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    .fa-panel textarea {
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    .save-btn {
+        width: 100%;
+        margin-top: 16px;
+        padding: 11px;
+        border: none;
+        border-radius: 5px;
+        background: #2f75b5;
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .save-btn:hover {
+        background: #17365d;
+    }
+
+    .fa-hierarchy-card {
+        background: white;
+        border: 1px solid #d7dce3;
+        border-radius: 8px;
+        min-height: 620px;
+        padding: 18px;
+        overflow: auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+
+    .hierarchy-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e0e4ea;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+    }
+
+    .hierarchy-title h2 {
+        margin: 0;
+        font-size: 20px;
+    }
+
+    .hierarchy-title span {
+        color: #777;
+        font-size: 13px;
+    }
+
+    /*
+       TREE AREA
+    */
+
+    #tree {
+        min-width: 900px;
+        min-height: 500px;
+        padding: 30px;
+        box-sizing: border-box;
+    }
+
+    .tree-root {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .tree-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        margin-bottom: 45px;
+    }
+
+    .node-box {
+    position: relative;
+    width: 220px;
+    min-height: 92px;
+    padding: 7px;
+    box-sizing: border-box;
+    border: 2px solid #333;
+    background: #fff;
+    text-align: center;
+    cursor: pointer;
+    z-index: 5;
+    overflow-wrap: anywhere;
+    flex-shrink: 0;
+}
+
+.node-box:hover {
+    background: #f5f8fc;
+}
+
+.node-box.selected {
+    outline: 3px solid #2f75b5;
+}
+
+.node-number {
+    display: inline-block;
+    min-width: 35px;
+    padding: 2px 5px;
+    margin-bottom: 4px;
+    border: 1px solid #aaa;
+    background: #fafafa;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.node-text {
+    font-weight: 600;
+    word-break: break-word;
+    min-height: 16px;
+    font-size: 13px;
+}
+
+.node-meta {
+    color: #777;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+    /*
+       CHILDREN
+    */
+
+    .children {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 35px;
+        margin-top: 0;
+        padding-top: 30px;
+    }
+
+    .tree-node { display:flex; flex-direction:column; align-items:center; position:relative; margin: 0 12px 0; }
+    .tree-node > .children { width:max-content; }
+    .child-wrapper { display:flex; flex-direction:column; align-items:center; position:relative; padding-top:30px; }
+    .child-wrapper > .tree-node { margin-bottom: 0; }
+    .node-box[aria-selected="true"] { outline: 3px solid #2f75b5; }
+    .node-number[contenteditable="true"], .node-text[contenteditable="true"] { cursor:text; }
+    .node-box .node-number { min-width:48px; }
+
+    .children::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 2px;
+        background: #333;
+    }
+
+    .tree-node:has(> .children)::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -30px;
+        width: 2px;
+        height: 30px;
+        background: #333;
+    }
+
+    .child-wrapper {
+        position: relative;
+        padding-top: 25px;
+    }
+
+    .child-wrapper::before { display: none; }
+
+    .child-wrapper::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 2px;
+        height: 30px;
+        background: #333;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 100px 20px;
+        color: #777;
+    }
+
+    .empty-message strong {
+        display: block;
+        font-size: 18px;
+        color: #444;
+        margin-bottom: 8px;
+    }
+
+    .connecting {
+        outline: 3px dashed #d35400 !important;
+    }
+
+    .record-list {
+        margin-top: 30px;
+    }
+
+    .record-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        margin-bottom: 7px;
+        background: #fafafa;
+        border: 1px solid #ddd;
+    }
+
+    .edit-link {
+        background: #2f75b5;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+        .fa-workspace {
+            grid-template-columns: 1fr;
+        }
+
+        #tree {
+            min-width: 700px;
+        }
+    }
+</style>
+
+
+<div class="fa-page">
+
+    <div class="fa-header">
+        <h1>Functional Analysis</h1>
+
+        <p>
+            Build the functional hierarchy from customer requirements
+            to product functions and requirements.
+        </p>
+    </div>
+
+
+    <!-- TOOLBAR -->
+
+    <div class="fa-toolbar">
+
+        <label for="project_id">Project:</label>
+
+        <select id="project_id" onchange="window.location.href='{{ url_for("functional_analysis") }}?project_id=' + this.value">
+            <option value="">Select Project</option>
+
+            {% for project in projects %}
+                <option value="{{ project.id }}" {% if selected_project_id|string == project.id|string %}selected{% endif %}>
+                    {{ project.project_name }}
+                    {% if project.product_name %}
+                        — {{ project.product_name }}
+                    {% endif %}
+                </option>
+            {% endfor %}
+        </select>
+
+
+        <button
+            type="button"
+            class="tool-btn insert-btn"
+            onclick="insertBox()"
+        >
+            INSERT
+        </button>
+
+
+        <div class="arrow-group">
+
+            <button
+                type="button"
+                class="arrow-btn"
+                title="Create child below selected box"
+                onclick="createChild()"
+            >
+                ↓
+            </button>
+
+            <button
+                type="button"
+                class="arrow-btn"
+                title="Connect parent and child"
+                onclick="startConnection()"
+            >
+                →
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="fa-workspace">
+
+
+        <!-- LEFT PANEL -->
+
+        <div class="fa-panel">
+
+            <h3>Function Details</h3>
+
+            <form id="functionForm">
+
+                <input type="hidden" id="record_id">
+                <input type="hidden" id="parent_id">
+
+                <label>Box Number</label>
+
+                <input
+                    type="text"
+                    id="box_number"
+                    placeholder="Example: 1.1"
+                >
+
+
+                <label>Level</label>
+
+                <select id="level">
+
+                    <option value="">Select Level</option>
+
+                    <option value="End User Customer">
+                        End User Customer
+                    </option>
+
+                    <option value="Customer Assembly Line">
+                        Customer Assembly Line
+                    </option>
+
+                    <option value="Customer Corporate">
+                        Customer Corporate
+                    </option>
+
+                    <option value="Surrounding Assembly">
+                        Surrounding Assembly
+                    </option>
+
+                </select>
+
+
+                <label>Surrounding Assembly</label>
+
+                <select id="surrounding_assembly">
+
+                    <option value="">
+                        Select Surrounding Assembly
+                    </option>
+
+                    <option value="Door Trim Assembly">
+                        Door Trim Assembly
+                    </option>
+
+                    <option value="Door Assembly">
+                        Door Assembly
+                    </option>
+
+                    <option value="Vehicle Body">
+                        Vehicle Body
+                    </option>
+
+                    <option value="Instrument Panel">
+                        Instrument Panel
+                    </option>
+
+                    <option value="Electrical System">
+                        Electrical System
+                    </option>
+
+                    <option value="Interior Trim">
+                        Interior Trim
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+
+                <label>Function / Box Text</label>
+
+                <textarea
+                    id="function_text"
+                    placeholder="Type anything you want inside this box..."
+                ></textarea>
+
+
+                <label>Functional Requirement</label>
+
+                <textarea
+                    id="requirement"
+                    placeholder="Enter functional requirement..."
+                ></textarea>
+
+
+                <button
+                    type="button"
+                    class="save-btn"
+                    onclick="saveCurrentBox()"
+                >
+                    SAVE FUNCTION
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- HIERARCHY -->
+
+        <div class="fa-hierarchy-card">
+
+            <div class="hierarchy-title">
+
+                <h2>Functional Hierarchy</h2>
+
+                <span>
+                    INSERT = Box &nbsp; ↓ = Child &nbsp; → = Connect
+                </span>
+
+            </div>
+
+
+            <div id="tree">
+
+                {% if records %}
+
+                    <div class="tree-root">
+
+                        {% for analysis in records %}
+
+                            <div
+                                class="tree-node"
+                                data-record-id="{{ analysis.id }}"
+                                data-parent-id="{{ analysis.parent_id or '' }}"
+                                data-level="{{ analysis.level|default('', true)|e }}"
+                                data-assembly="{{ analysis.surrounding_assembly|default('', true)|e }}"
+                                data-function="{{ analysis.function|default('', true)|e }}"
+                                data-requirement="{{ analysis.requirement|default('', true)|e }}"
+                            >
+
+                                <div
+                                    class="node-box existing-box"
+                                    data-number="{{ loop.index }}"
+                                >
+
+                                    <div class="node-number">
+                                        {{ analysis.label or loop.index }}
+                                    </div>
+
+                                    <div class="node-text">
+                                        {{ analysis.function or "Function" }}
+                                    </div>
+
+                                    {% if analysis.level %}
+
+                                        <div class="node-meta">
+                                            {{ analysis.level }}
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div
+                        id="emptyMessage"
+                        class="empty-message"
+                    >
+
+                        <strong>
+                            No functional boxes yet
+                        </strong>
+
+                        Select a project and click
+                        <b>INSERT</b> to create the first box.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- SAVED RECORDS -->
+
+            {% if records %}
+
+                <div class="record-list">
+
+                    <h3>Saved Functions</h3>
+
+                    {% for analysis in records %}
+
+                        <div class="record-item">
+
+                            <div>
+
+                                <strong>
+                                    {{ loop.index }}.
+                                    {{ analysis.function or "Function" }}
+                                </strong>
+
+                                <br>
+
+                                {{ analysis.level or "—" }}
+
+                                {% if analysis.surrounding_assembly %}
+                                    — {{ analysis.surrounding_assembly }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <a
+                                class="edit-link"
+                                href="{{ url_for('edit_functional_analysis', record_id=analysis.id) }}"
+                            >
+                                Edit
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+let selectedBox = null;
+let connectionMode = false;
+const projectSelect = document.getElementById("project_id");
+
+function labelOf(node) {
+    return node.querySelector(":scope > .node-box .node-number")?.textContent.trim() || "0";
+}
+function naturalCompare(a, b) {
+    return labelOf(a).localeCompare(labelOf(b), undefined, {numeric:true, sensitivity:"base"});
+}
+function ensureChildren(node) {
+    let children = node.querySelector(":scope > .children");
+    if (!children) {
+        children = document.createElement("div");
+        children.className = "children";
+        node.appendChild(children);
+    }
+    return children;
+}
+function arrangeHierarchy() {
+    const root = document.querySelector("#tree .tree-root");
+    if (!root) return;
+    const nodes = Array.from(root.querySelectorAll(".tree-node[data-record-id]"));
+    const byId = new Map(nodes.map(n => [n.dataset.recordId, n]));
+    // Detach all nodes and discard old connector wrappers before rebuilding the tree.
+    nodes.forEach(n => n.remove());
+    nodes.forEach(n => n.querySelector(":scope > .children")?.remove());
+    nodes.forEach(n => {
+        const parent = byId.get(n.dataset.parentId || "");
+        if (parent && parent !== n) {
+            const wrap = document.createElement("div");
+            wrap.className = "child-wrapper";
+            wrap.appendChild(n);
+            ensureChildren(parent).appendChild(wrap);
+        } else {
+            root.appendChild(n);
+        }
+    });
+    const sortContainer = container => {
+        const direct = Array.from(container.children).filter(el => el.classList.contains("tree-node") || el.classList.contains("child-wrapper"));
+        direct.sort((a,b) => naturalCompare(a.classList.contains("tree-node") ? a : a.querySelector(":scope > .tree-node"), b.classList.contains("tree-node") ? b : b.querySelector(":scope > .tree-node")));
+        direct.forEach(el => container.appendChild(el));
+        container.querySelectorAll(":scope > .tree-node > .children, :scope > .child-wrapper > .tree-node > .children").forEach(sortContainer);
+    };
+    sortContainer(root);
+}
+
+function selectBox(box) {
+    document.querySelectorAll(".node-box").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-selected","false"); });
+    box.classList.add("selected");
+    box.setAttribute("aria-selected","true");
+    selectedBox = box;
+    const node = box.closest(".tree-node");
+    document.getElementById("box_number").value = box.querySelector(".node-number")?.textContent.trim() || "";
+    document.getElementById("function_text").value = box.querySelector(".node-text")?.textContent.trim() || "";
+    document.getElementById("record_id").value = node?.dataset.recordId || "";
+    document.getElementById("parent_id").value = node?.dataset.parentId || "";
+    document.getElementById("level").value = node?.dataset.level || "";
+    document.getElementById("surrounding_assembly").value = node?.dataset.assembly || "";
+    document.getElementById("requirement").value = node?.dataset.requirement || "";
+}
+function bindBox(box) {
+    box.addEventListener("click", function(e) {
+        e.stopPropagation();
+        if (connectionMode && selectedBox && selectedBox !== box) {
+            const parentNode = selectedBox.closest(".tree-node");
+            const childNode = box.closest(".tree-node");
+            if (!parentNode?.dataset.recordId) { alert("Save the parent box before connecting a child."); connectionMode=false; return; }
+            childNode.dataset.parentId = parentNode.dataset.recordId;
+            arrangeHierarchy();
+            connectionMode = false;
+            selectedBox.classList.remove("connecting");
+        }
+        selectBox(box);
+    });
+}
+
+document.querySelectorAll(".existing-box").forEach(bindBox);
+arrangeHierarchy();
+
+// Keep the left-side editor synchronized when a user edits a box directly.
+document.getElementById("tree").addEventListener("input", function(event) {
+    if (!selectedBox || !selectedBox.contains(event.target)) return;
+    if (event.target.classList.contains("node-number")) {
+        document.getElementById("box_number").value = event.target.textContent.trim();
+    }
+    if (event.target.classList.contains("node-text")) {
+        document.getElementById("function_text").value = event.target.textContent.trim();
+    }
+});
+
+projectSelect.addEventListener("change", function() {
+    selectedBox = null;
+    document.querySelectorAll(".node-box").forEach(b => b.classList.remove("selected"));
+});
+
+function insertBox() {
+    const project = projectSelect.value;
+    if (!project) { alert("Please select a project first."); return; }
+    document.getElementById("emptyMessage")?.remove();
+    let root = document.querySelector("#tree .tree-root");
+    if (!root) { root = document.createElement("div"); root.className="tree-root"; document.getElementById("tree").appendChild(root); }
+    const count = root.querySelectorAll(".tree-node").length + 1;
+    const node = document.createElement("div");
+    node.className = "tree-node";
+    node.dataset.recordId = "";
+    node.dataset.parentId = "";
+    node.dataset.level = "";
+    node.dataset.assembly = "";
+    node.dataset.requirement = "";
+    node.innerHTML = `<div class="node-box"><div class="node-number" contenteditable="true">${count}</div><div class="node-text" contenteditable="true">New Function</div><div class="node-meta">New Function</div></div>`;
+    root.appendChild(node);
+    const box = node.querySelector(".node-box"); bindBox(box); selectBox(box);
+}
+
+function createChild() {
+    if (!selectedBox) { alert("First select a parent box."); return; }
+    const parentNode = selectedBox.closest(".tree-node");
+    const parentId = parentNode?.dataset.recordId;
+    if (!parentId) { alert("Save the parent box first, then add its child."); return; }
+    const children = ensureChildren(parentNode);
+    const count = children.querySelectorAll(":scope > .child-wrapper").length + 1;
+    const wrap = document.createElement("div"); wrap.className="child-wrapper";
+    const node = document.createElement("div"); node.className="tree-node";
+    node.dataset.recordId=""; node.dataset.parentId=parentId; node.dataset.level=""; node.dataset.assembly=""; node.dataset.requirement="";
+    node.innerHTML = `<div class="node-box"><div class="node-number" contenteditable="true">${labelOf(parentNode)}.${count}</div><div class="node-text" contenteditable="true">Child Function</div><div class="node-meta">Child Function</div></div>`;
+    wrap.appendChild(node); children.appendChild(wrap);
+    const box=node.querySelector(".node-box"); bindBox(box); selectBox(box);
+}
+function startConnection() {
+    if (!selectedBox) { alert("First select the parent box."); return; }
+    connectionMode=true; selectedBox.classList.add("connecting");
+    alert("Now select the child box to connect it to the selected parent.");
+}
+async function saveCurrentBox() {
+    const project = projectSelect.value;
+    if (!project) { alert("Please select a project."); return; }
+    const functionText = document.getElementById("function_text").value.trim();
+    const boxNumber = document.getElementById("box_number").value.trim();
+    if (!functionText || !boxNumber) { alert("Enter both the box number and function text."); return; }
+    const formData = new FormData();
+    formData.append("project_id", project);
+    formData.append("record_id", document.getElementById("record_id").value);
+    formData.append("box_number", boxNumber);
+    formData.append("parent_id", document.getElementById("parent_id").value);
+    formData.append("level", document.getElementById("level").value);
+    formData.append("surrounding_assembly", document.getElementById("surrounding_assembly").value);
+    formData.append("function", functionText);
+    formData.append("requirement", document.getElementById("requirement").value);
+    try {
+        const response = await fetch("{{ url_for('functional_analysis') }}", {method:"POST", body:formData});
+        if (!response.ok) { const msg=await response.text(); throw new Error(msg || "Save failed"); }
+        window.location.href = "{{ url_for('functional_analysis') }}?project_id=" + encodeURIComponent(project);
+    } catch (error) { console.error(error); alert("Unable to save this function. Please check the project and try again."); }
+}
+</script>
+
+{% endblock %}
